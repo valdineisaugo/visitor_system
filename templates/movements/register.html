@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Registrar Entrada{% endblock %}
+{% block breadcrumb %}
+  <span class="breadcrumb-sep">/</span>
+  <a href="{{ url_for('movements.index') }}">Movimentações</a>
+  <span class="breadcrumb-sep">/</span>
+  <span class="breadcrumb-current">Registrar Entrada</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Registrar Entrada</h1>
+    <p class="page-subtitle">Informe os dados da visita</p>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('movements.register') }}">
+  <input type="hidden" name="visitor_id" id="visitor_id" value="{{ visitor.id if visitor else '' }}">
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start">
+
+    <!-- Visitor selection -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Visitante</span></div>
+      <div class="card-body">
+        {% if visitor %}
+          <!-- Visitor already selected via URL param -->
+          <div class="selected-visitor-card visible">
+            {% if visitor.photo_path %}
+              <img src="{{ url_for('static', filename='uploads/photos/' ~ visitor.photo_path) }}"
+                   class="visitor-avatar-sm" id="selected-visitor-photo" alt="">
+            {% else %}
+              <img style="display:none" id="selected-visitor-photo" alt="">
+            {% endif %}
+            <div class="selected-visitor-info">
+              <div class="selected-visitor-name" id="selected-visitor-name">{{ visitor.name }}</div>
+              <div class="selected-visitor-detail" id="selected-visitor-detail">
+                {{ visitor.document_type }}: {{ visitor.document }}{% if visitor.company %} · {{ visitor.company }}{% endif %}
+              </div>
+            </div>
+            <a href="{{ url_for('movements.register') }}" class="btn btn-outline btn-sm">Trocar</a>
+          </div>
+        {% else %}
+          <div class="form-group">
+            <label class="form-label" for="visitor-search">
+              Buscar Visitante <span class="required">*</span>
+            </label>
+            <div class="search-autocomplete">
+              <input type="text" id="visitor-search" class="form-control"
+                     placeholder="Digite nome ou documento..." autocomplete="off">
+              <div id="visitor-results" class="autocomplete-results"></div>
+            </div>
+            <span class="form-hint">Digite pelo menos 2 caracteres para buscar.</span>
+          </div>
+
+          <div id="selected-visitor-card" class="selected-visitor-card">
+            <img id="selected-visitor-photo" style="display:none" class="visitor-avatar-sm" alt="">
+            <div class="selected-visitor-info">
+              <div class="selected-visitor-name" id="selected-visitor-name"></div>
+              <div class="selected-visitor-detail" id="selected-visitor-detail"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)">
+            <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:.5rem">
+              Visitante não cadastrado?
+            </p>
+            <a href="{{ url_for('visitors.register', next=request.url) }}" class="btn btn-outline btn-sm">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              Cadastrar Novo Visitante
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Movement details -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Dados da Visita</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group col-span-full">
+            <label class="form-label" for="building_id">Prédio <span class="required">*</span></label>
+            <select id="building_id" name="building_id" class="form-control" required>
+              <option value="">Selecione o prédio...</option>
+              {% for b in buildings %}
+                <option value="{{ b.id }}" {% if request.form.get('building_id')|string == b.id|string %}selected{% endif %}>
+                  {{ b.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group col-span-full">
+            <label class="form-label" for="host_name">Pessoa Visitada (Anfitrião) <span class="required">*</span></label>
+            <input type="text" id="host_name" name="host_name" class="form-control"
+                   placeholder="Nome de quem está sendo visitado" required
+                   value="{{ request.form.get('host_name', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="floor">Andar / Sala</label>
+            <input type="text" id="floor" name="floor" class="form-control"
+                   placeholder="Ex: 3º andar, Sala 301"
+                   value="{{ request.form.get('floor', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="badge_number">Nº do Crachá</label>
+            <input type="text" id="badge_number" name="badge_number" class="form-control"
+                   placeholder="Ex: 042"
+                   value="{{ request.form.get('badge_number', '') }}">
+          </div>
+
+          <div class="form-group col-span-full">
+            <label class="form-label" for="purpose">Finalidade da Visita</label>
+            <input type="text" id="purpose" name="purpose" class="form-control"
+                   placeholder="Reunião, entrega, manutenção..."
+                   value="{{ request.form.get('purpose', '') }}">
+          </div>
+
+          <div class="form-group col-span-full">
+            <label class="form-label" for="notes">Observações</label>
+            <textarea id="notes" name="notes" class="form-control"
+                      placeholder="Informações adicionais...">{{ request.form.get('notes', '') }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="form-actions" style="margin-top:0;padding-top:1.25rem;border-top:none">
+    <button type="submit" class="btn btn-primary btn-lg">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      Confirmar Entrada
+    </button>
+    <a href="{{ url_for('movements.index') }}" class="btn btn-outline">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

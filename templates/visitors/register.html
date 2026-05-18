@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Novo Visitante{% endblock %}
+{% block breadcrumb %}
+  <span class="breadcrumb-sep">/</span>
+  <a href="{{ url_for('visitors.index') }}">Visitantes</a>
+  <span class="breadcrumb-sep">/</span>
+  <span class="breadcrumb-current">Novo Visitante</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Cadastrar Visitante</h1>
+    <p class="page-subtitle">Preencha os dados do visitante</p>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('visitors.register') }}" id="visitor-form">
+  <input type="hidden" name="photo_data" id="photo-data">
+
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start">
+
+    <!-- Left: form fields -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Dados Pessoais</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group col-span-full">
+            <label class="form-label" for="name">Nome Completo <span class="required">*</span></label>
+            <input type="text" id="name" name="name" class="form-control"
+                   placeholder="Nome completo do visitante" required
+                   value="{{ request.form.get('name', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="document_type">Tipo de Documento</label>
+            <select id="document_type" name="document_type" class="form-control">
+              {% for dt in ['CPF','RG','CNH','Passaporte','Outro'] %}
+                <option value="{{ dt }}" {% if request.form.get('document_type', 'CPF') == dt %}selected{% endif %}>{{ dt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="document">Número do Documento <span class="required">*</span></label>
+            <input type="text" id="document" name="document" class="form-control"
+                   placeholder="000.000.000-00" required
+                   value="{{ request.form.get('document', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phone">Telefone</label>
+            <input type="tel" id="phone" name="phone" class="form-control"
+                   placeholder="(41) 99999-0000"
+                   value="{{ request.form.get('phone', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">E-mail</label>
+            <input type="email" id="email" name="email" class="form-control"
+                   placeholder="visitante@empresa.com"
+                   value="{{ request.form.get('email', '') }}">
+          </div>
+
+          <div class="form-group col-span-full">
+            <label class="form-label" for="company">Empresa / Organização</label>
+            <input type="text" id="company" name="company" class="form-control"
+                   placeholder="Nome da empresa"
+                   value="{{ request.form.get('company', '') }}">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" name="action" value="save" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+            Salvar Visitante
+          </button>
+          <button type="submit" name="register_movement" value="1" class="btn btn-success">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Salvar e Registrar Entrada
+          </button>
+          <a href="{{ url_for('visitors.index') }}" class="btn btn-outline">Cancelar</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: webcam -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Foto do Visitante</span>
+          <div class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="webcam-toggle" {% if webcam_enabled %}checked{% endif %}>
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label" style="font-size:.8rem">Webcam</span>
+          </div>
+        </div>
+        <div class="card-body" id="webcam-section" {% if not webcam_enabled %}style="display:none"{% endif %}>
+          <div class="webcam-video-wrap">
+            <video id="webcam-video" autoplay playsinline style="display:none"></video>
+            <canvas id="webcam-canvas"></canvas>
+            <img id="webcam-preview" alt="Foto capturada" style="display:none">
+            <div id="webcam-placeholder" style="display:flex;align-items:center;justify-content:center;height:100%;background:#1e293b;color:#94a3b8;flex-direction:column;gap:.5rem;padding:1rem;text-align:center">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="40" height="40"><path d="M12 15.2A3.2 3.2 0 1 0 12 8.8 3.2 3.2 0 0 0 12 15.2zm0-14.4C6.08.8.8 6.08.8 12S6.08 23.2 12 23.2 23.2 17.92 23.2 12 17.92.8 12 .8z"/></svg>
+              <span style="font-size:.8rem">Clique em "Iniciar Câmera"</span>
+            </div>
+          </div>
+
+          <div class="webcam-controls">
+            <button type="button" id="btn-start-cam" class="btn btn-outline btn-sm">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              Iniciar Câmera
+            </button>
+            <button type="button" id="btn-capture" class="btn btn-primary btn-sm" style="display:none">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.2A3.2 3.2 0 1 0 12 8.8 3.2 3.2 0 0 0 12 15.2zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+              Capturar
+            </button>
+            <button type="button" id="btn-retake" class="btn btn-outline btn-sm" style="display:none">Tirar Outra</button>
+          </div>
+
+          <p class="webcam-status" id="webcam-status"></p>
+
+          <div id="photo-thumb-wrap" style="display:none;margin-top:.75rem;text-align:center">
+            <img id="photo-thumb" alt="Preview" style="width:80px;height:80px;border-radius:8px;object-fit:cover;border:2px solid var(--success)">
+            <p style="font-size:.75rem;color:var(--success);margin-top:.3rem">Foto pronta para envio</p>
+          </div>
+        </div>
+
+        <div class="card-footer" id="webcam-disabled-msg" {% if webcam_enabled %}style="display:none"{% endif %}>
+          <p style="font-size:.82rem;color:var(--text-muted);text-align:center">
+            Ative o toggle para capturar foto pela webcam.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- grid -->
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/webcam.js') }}"></script>
+<script>
+  // Show/hide disabled message
+  const toggle = document.getElementById('webcam-toggle');
+  const disabledMsg = document.getElementById('webcam-disabled-msg');
+  const placeholder = document.getElementById('webcam-placeholder');
+  toggle && toggle.addEventListener('change', () => {
+    disabledMsg.style.display = toggle.checked ? 'none' : '';
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}{{ visitor.name }}{% endblock %}
+{% block breadcrumb %}
+  <span class="breadcrumb-sep">/</span>
+  <a href="{{ url_for('visitors.index') }}">Visitantes</a>
+  <span class="breadcrumb-sep">/</span>
+  <span class="breadcrumb-current">{{ visitor.name }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Perfil do Visitante</h1>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('movements.register', visitor_id=visitor.id) }}" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      Registrar Entrada
+    </a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start">
+
+  <!-- Left: visitor info -->
+  <div class="card">
+    <div class="card-body">
+      <div class="profile-header">
+        <div class="profile-photo-wrap">
+          {% if visitor.photo_path %}
+            <img src="{{ url_for('static', filename='uploads/photos/' ~ visitor.photo_path) }}"
+                 class="profile-photo" alt="{{ visitor.name }}" id="profile-photo-img">
+          {% else %}
+            <div class="profile-photo-placeholder" id="profile-photo-placeholder">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="profile-info">
+          <div class="profile-name">{{ visitor.name }}</div>
+          <div class="profile-meta">
+            <span class="profile-meta-item">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z"/></svg>
+              {{ visitor.email or 'E-mail não informado' }}
+            </span>
+            <span class="profile-meta-item">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+              {{ visitor.phone or 'Telefone não informado' }}
+            </span>
+            {% if visitor.company %}
+            <span class="profile-meta-item">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>
+              {{ visitor.company }}
+            </span>
+            {% endif %}
+          </div>
+
+          <div class="profile-stats">
+            <div class="profile-stat">
+              <div class="profile-stat-value">{{ visitor.total_visits }}</div>
+              <div class="profile-stat-label">Visitas</div>
+            </div>
+            {% if visitor.last_visit %}
+            <div class="profile-stat">
+              <div class="profile-stat-value" style="font-size:.9rem">{{ visitor.last_visit.entry_time | fmt_date }}</div>
+              <div class="profile-stat-label">Última visita</div>
+            </div>
+            {% endif %}
+            <div class="profile-stat">
+              <div class="profile-stat-value" style="font-size:.9rem">{{ visitor.created_at | fmt_date }}</div>
+              <div class="profile-stat-label">Cadastrado em</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr style="margin:1.5rem 0;border:none;border-top:1px solid var(--border)">
+
+      <div class="form-grid">
+        <div>
+          <div class="form-label">Tipo de Documento</div>
+          <div><span class="badge badge-info">{{ visitor.document_type }}</span></div>
+        </div>
+        <div>
+          <div class="form-label">Número</div>
+          <div style="font-weight:600">{{ visitor.document }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: update photo -->
+  <div class="card" id="webcam-card">
+    <div class="card-header">
+      <span class="card-title">Atualizar Foto</span>
+      <div class="toggle-wrap">
+        <label class="toggle">
+          <input type="checkbox" id="webcam-toggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <span style="font-size:.8rem">Webcam</span>
+      </div>
+    </div>
+    <div class="card-body" id="webcam-section" style="display:none">
+      <div class="webcam-video-wrap" style="max-width:100%">
+        <video id="webcam-video" autoplay playsinline style="display:none"></video>
+        <canvas id="webcam-canvas"></canvas>
+        <img id="webcam-preview" alt="Preview" style="display:none">
+      </div>
+      <input type="hidden" id="photo-data">
+      <div class="webcam-controls">
+        <button type="button" id="btn-start-cam" class="btn btn-outline btn-sm">Iniciar Câmera</button>
+        <button type="button" id="btn-capture" class="btn btn-primary btn-sm" style="display:none">Capturar</button>
+        <button type="button" id="btn-retake" class="btn btn-outline btn-sm" style="display:none">Tirar Outra</button>
+      </div>
+      <p class="webcam-status" id="webcam-status"></p>
+      <div style="margin-top:.75rem">
+        <button type="button" id="btn-update-photo" class="btn btn-success btn-sm"
+                data-visitor-id="{{ visitor.id }}" style="width:100%">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+          Salvar Foto
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Movement history -->
+<div class="card" style="margin-top:1.25rem">
+  <div class="card-header">
+    <span class="card-title">Histórico de Visitas</span>
+    <span class="badge badge-info">{{ visitor.movements | length }}</span>
+  </div>
+  {% if visitor.movements %}
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Prédio</th>
+          <th>Anfitrião</th>
+          <th>Andar</th>
+          <th>Finalidade</th>
+          <th>Entrada</th>
+          <th>Saída</th>
+          <th>Duração</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in visitor.movements | sort(attribute='entry_time', reverse=True) %}
+        <tr>
+          <td>{{ m.building.name }}</td>
+          <td>{{ m.host_name }}</td>
+          <td>{{ m.floor or '—' }}</td>
+          <td>{{ m.purpose or '—' }}</td>
+          <td>{{ m.entry_time | fmt_dt }}</td>
+          <td>{{ m.exit_time | fmt_dt }}</td>
+          <td>{{ m.duration or '—' }}</td>
+          <td>
+            {% if m.is_active %}
+              <span class="badge badge-success">Ativo</span>
+            {% else %}
+              <span class="badge badge-gray">Encerrado</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+    <h3>Nenhuma visita registrada</h3>
+    <p>Este visitante ainda não tem visitas.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/webcam.js') }}"></script>
+{% endblock %}

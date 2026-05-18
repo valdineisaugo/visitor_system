@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}
+  <span class="breadcrumb-sep">/</span>
+  <span class="breadcrumb-current">Dashboard</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Visão geral das movimentações de hoje</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('visitors.register') }}" class="btn btn-outline">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Novo Visitante
+    </a>
+    <a href="{{ url_for('movements.register') }}" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      Registrar Entrada
+    </a>
+  </div>
+</div>
+
+<!-- Stat cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon primary">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ today_movements }}</div>
+      <div class="stat-label">Entradas Hoje</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon success">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14l-4-4 1.41-1.41L10 13.17l6.59-6.59L18 8l-8 8z"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ active_visits }}</div>
+      <div class="stat-label">Visitas Ativas</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon warning">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ total_visitors }}</div>
+      <div class="stat-label">Visitantes Cadastrados</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon info">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+    </div>
+    <div>
+      <div class="stat-value">{{ total_movements }}</div>
+      <div class="stat-label">Total de Visitas</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent movements -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Movimentações Recentes</span>
+    <a href="{{ url_for('movements.index') }}" class="btn btn-outline btn-sm">Ver todas</a>
+  </div>
+  {% if recent_movements %}
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Visitante</th>
+          <th>Empresa</th>
+          <th>Prédio</th>
+          <th>Anfitrião</th>
+          <th>Entrada</th>
+          <th>Saída</th>
+          <th>Status</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in recent_movements %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.6rem">
+              {% if m.visitor.photo_path %}
+                <img src="{{ url_for('static', filename='uploads/photos/' ~ m.visitor.photo_path) }}"
+                     class="visitor-avatar-sm" alt="">
+              {% else %}
+                <div class="visitor-avatar-placeholder-sm">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                </div>
+              {% endif %}
+              <div>
+                <a href="{{ url_for('visitors.view', id=m.visitor.id) }}" style="font-weight:600">{{ m.visitor.name }}</a>
+                <div style="font-size:.75rem;color:var(--text-muted)">{{ m.visitor.document_type }}: {{ m.visitor.document }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ m.visitor.company or '—' }}</td>
+          <td>{{ m.building.name }}</td>
+          <td>{{ m.host_name }}</td>
+          <td>{{ m.entry_time | fmt_dt }}</td>
+          <td>{{ m.exit_time | fmt_dt }}</td>
+          <td>
+            {% if m.is_active %}
+              <span class="badge badge-success">Ativo</span>
+            {% else %}
+              <span class="badge badge-gray">Encerrado</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if m.is_active %}
+              <form method="POST" action="{{ url_for('movements.register_exit', id=m.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-warning btn-sm"
+                        data-confirm="Confirmar saída de {{ m.visitor.name }}?">
+                  Registrar Saída
+                </button>
+              </form>
+            {% else %}
+              <span style="font-size:.8rem;color:var(--text-muted)">{{ m.duration }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+    <h3>Nenhuma movimentação</h3>
+    <p>Registre a primeira entrada de visitante.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
